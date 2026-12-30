@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
-const baseURL = process.env.BASE_URL ?? 'https://rahulshettyacademy.com';
+export const baseURL = process.env.BASE_URL ?? 'https://rahulshettyacademy.com';
 
 export default defineConfig({
   testDir: path.join(__dirname, 'tests'),

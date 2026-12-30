@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test';
+import { baseURL } from '../playwright.config';
 
 export class LoginPage {
   constructor(private readonly page: Page) {}
 
   async open(): Promise<void> {
-    await this.page.goto('/client');
+    await this.page.goto(`${baseURL}/client`);
     await expect(this.page.getByRole('heading', { name: 'Log in' })).toBeVisible();
   }
 

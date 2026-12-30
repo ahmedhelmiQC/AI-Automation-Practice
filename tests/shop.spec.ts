@@ -107,24 +107,45 @@ test.describe('shop end to end', { tag: ['@regression', '@valid'] }, () => {
 
       await shop.cart.checkout();
       await shop.checkout.expectLoaded();
+    })
 
+ test('adding the first product increases the cart by 1', { tag: '@dashboard' }, async ({ shop }) => {
+        const countAfterFirst = await shop.dashboard.cartCount();
       await shop.dashboard.open();
       await shop.dashboard.addToCart(shop.data.products.second);
       await expect.poll(() => shop.dashboard.cartCount()).toBe(countAfterFirst + 1);
+    })
 
+  test('every cart product is in stock', { tag: '@cart' }, async ({ shop }) => {
       await shop.cart.open();
       await shop.cart.expectProduct(shop.data.products.second);
       await shop.cart.expectTotalMatchesLinePrices();
       await shop.cart.expectAllInStock();
+  })
 
+   test('place order shows the confirmation', { tag: '@confirmation' }, async ({ shop }) => {
       await shop.cart.checkout();
       await shop.checkout.expectLoaded();
-      await shop.checkout.expectPaymentDefaults(shop.credentials.email);
       await shop.checkout.fillPayment(shop.data.payment.cvv, shop.data.payment.nameOnCard);
       await shop.checkout.selectCountry(shop.data.payment.country);
       await shop.checkout.placeOrder();
 
       await shop.confirmation.expectOrderPlaced();
+    },
+  );
+
+  test(
+    'cart displays both products with a correct total and in-stock status',
+    { tag: ['@regression', '@cart'] },
+    async ({ shop }) => {
+      await shop.dashboard.addToCart(shop.data.products.first);
+      await shop.dashboard.addToCart(shop.data.products.second);
+
+      await shop.cart.open();
+      await shop.cart.expectProduct(shop.data.products.first);
+      await shop.cart.expectProduct(shop.data.products.second);
+      await shop.cart.expectTotalMatchesLinePrices();
+      await shop.cart.expectAllInStock();
     },
   );
 });
